@@ -7,6 +7,7 @@ Small browser games for kids. Each game has its own folder and runs in the brows
 | [Le parcours impossible](parcours-impossible/) | French | [Play](https://wassef.github.io/kids-games/parcours-impossible/) |
 | [Mission Cosmos](mission-cosmos/) | French | [Play](https://wassef.github.io/kids-games/mission-cosmos/) |
 | [Les ninjas du cosmos 3D](ninjas-du-cosmos-3d/) | French | [Play](https://wassef.github.io/kids-games/ninjas-du-cosmos-3d/) |
+| [Impossible Lave](impossible-lave/) | French | [Play](https://wassef.github.io/kids-games/impossible-lave/) |
 
 ## Le parcours impossible
 
@@ -50,6 +51,21 @@ On a phone or a tablet, slide a finger to move and use the buttons on the screen
 | Escape | Pause |
 
 The progress is saved in the browser, so each device has its own. The game needs a browser with WebGL.
+
+## Impossible Lave
+
+A running game in 3D, for tablet, phone and computer. A small ninja with a laser runs away from a hungry T-Rex, a witch and a giant alien, on an island full of volcanoes and then in space. There are 7 stages, and the last one is a big fight. Hold a phone or a tablet sideways.
+
+On a phone or a tablet, the buttons are on the screen. On a computer:
+
+| Key | Action |
+|---|---|
+| Left and right arrows, or A and D | Move |
+| Up arrow, W or Space | Jump, twice to go higher. In space, hold to fly |
+| X, F or Enter | Shoot |
+| P or Escape | Pause |
+
+The menu has three difficulty levels, and a 2D picture for devices where the 3D is slow. The best score is saved in the browser.
 
 ## Run it on your computer
 
