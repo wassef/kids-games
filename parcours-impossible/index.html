@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Le parcours impossible</title>
+<meta name="claude:search" content="Jeu de plateforme 2D en français, vu de côté, dans le style de Mario. On habille son héros, puis on court, saute et tire des boules d'énergie dans 12 niveaux de plus en plus durs, sur 4 mondes : nature, ville, volcan, espace. Des méchants volants, les Ravageurs, poursuivent le héros avec des boules de lave. Au bout, un trésor donne tous les pouvoirs et ouvre un tour du monde : 197 pays sur une vraie carte, un méchant différent à capturer dans chacun. Colis surprise, musique au choix, tactile ou clavier.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2340;--rouge:#e8342f;--bas:env(safe-area-inset-bottom,0px);--haut:env(safe-area-inset-top,0px);--g:max(16px,env(safe-area-inset-left,0px));--d:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8a5a33;color:var(--ink);font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:700 17px/1.1 "Baloo 2",system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd21f;outline-offset:2px}
+h1,h2{font-family:"Titan One","Baloo 2",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+.go{background:var(--rouge);color:#fff;border-radius:16px;padding:12px 26px;font-size:20px;box-shadow:0 5px 0 #a51d1d}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a51d1d}
+.sec{background:#e9ecf5;border-radius:14px;padding:10px 16px}
+
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#menu>*{pointer-events:auto}
+#tete{padding:calc(20px + var(--haut)) var(--d) 0 var(--g);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:clamp(28px,7vw,52px);color:#fff;text-shadow:0 3px 0 #0005}
+.nature h1{color:var(--ink);text-shadow:none}
+#droits{display:grid;gap:10px;justify-items:end;flex:none}#outils{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:680px){#tete{flex-direction:column}#droits{justify-items:start}}
+.ic{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #0003}
+.ic svg{width:24px;height:24px}
+#carte{background:#fff;border-radius:28px 28px 0 0;padding:18px var(--d) calc(18px + var(--bas)) var(--g);max-height:70%;overflow:auto}
+#carte>div{max-width:1000px;margin:auto}
+#mondes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#mondes section{border-radius:18px;padding:8px 10px 12px;color:#fff;background:var(--c)}
+#mondes h2{font:700 16px/1.5 "Baloo 2",system-ui,sans-serif}
+#mondes div{display:flex;justify-content:space-between;gap:4px;position:relative}
+#mondes div::before{content:"";position:absolute;left:20px;right:20px;top:50%;border-top:4px dotted #fff9}
+.niv{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--c);font:400 20px/1 "Titan One",system-ui,sans-serif;display:grid;place-items:center;padding:0}
+.niv[aria-pressed=true]{box-shadow:0 0 0 4px #ffd21f}
+.niv.ferme{background:var(--f);color:#fff}
+.niv.ferme svg{width:18px;height:18px}
+.niv i{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border-radius:8px;padding:1px 3px}
+.niv i svg{width:11px;height:11px}
+#choix{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+#choix h2{font-size:24px}#lance button{min-width:max-content}#lance{flex:none;max-width:60%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-items:center}
+@media(max-height:480px){#bSaut{margin-bottom:0}#tact{padding-bottom:calc(8px + var(--bas))}#bulle{top:calc(64px + var(--haut))}}
+@media(max-width:640px){#mondes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:480px) and (orientation:landscape){
+ #menu{flex-direction:row}#tete{flex-direction:column;justify-content:flex-start;width:42%}#droits{justify-items:start}h1{font-size:32px}
+ #carte{width:58%;max-height:none;border-radius:24px 0 0 24px;padding-top:12px;padding-left:16px}#mondes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mondes section{padding:2px 10px 10px}#choix{margin-top:10px}#choix h2{font-size:20px}}
+
+#oTour{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:10px;padding:8px 16px;border-radius:18px;background:#0e6fae;color:#fff;font-size:18px;text-align:left}#oTour svg{width:26px;height:26px;flex:none}#oTour span:last-child{margin-left:auto;font-size:16px;text-align:right}#oTour.ferme{background:#6d7690}
+#tour{position:fixed;inset:0;display:flex;flex-direction:column;background:#0e6fae;color:#fff}
+#tTete{position:relative;display:flex;align-items:center;gap:14px;padding:calc(12px + var(--haut)) var(--d) 14px var(--g);background:#0b5688}#tTete .ic{color:var(--ink);flex:none}#tTete div{flex:1}#tTete h2{font-size:clamp(20px,5vw,30px)}#tTete .sec{color:var(--ink);flex:none}#tBarre{position:absolute;left:0;bottom:0;height:6px;background:#ffd21f}
+#tCarte{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y}#tSvg{display:block;flex:none;width:1500px;height:auto;margin:auto}
+#tSvg path,#tSvg circle{fill:#f1e3c2;stroke:#0e6fae;stroke-width:.7;cursor:pointer}#tSvg .autre{fill:#c9d3d6;cursor:default}#tSvg circle{stroke:#7a6a45}
+#tSvg .ok{fill:#ffc21f}#tSvg .la{fill:#ff6a4d}#tSvg #tIci{fill:none;stroke:#e8342f;stroke-width:4;pointer-events:none;animation:pouls 1.4s infinite}
+@keyframes pouls{50%{stroke-width:9;stroke-opacity:.35}}@media(prefers-reduced-motion:reduce){#tSvg #tIci{animation:none}}
+#tZoom{position:absolute;right:var(--d);top:calc(96px + var(--haut));display:grid;gap:8px;color:var(--ink)}
+#tBas{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:26px 26px 0 0;padding:14px var(--d) calc(14px + var(--bas)) var(--g)}#tPort{position:static;width:104px;height:104px;border-radius:22px;background:#bfe6f5;flex:none}
+#tInfo{flex:1}#tInfo h2{display:flex;align-items:center;gap:10px;font-size:clamp(19px,4.5vw,28px)}#tInfo img{width:42px;height:28px;border-radius:4px;box-shadow:0 0 0 1px #0003;flex:none}#tNiv{font-weight:700}
+#tAct{display:flex;gap:8px;align-items:center;flex:none}#tAct .sec{width:48px;padding:10px 0;display:grid;place-items:center}#tAct svg{width:20px;height:20px}#tAct button:disabled{opacity:.45;cursor:default}
+@media(max-width:640px){#tBas{flex-wrap:wrap}#tPort{width:84px;height:84px}#tInfo{flex:1 1 60%}#tAct{width:100%}#tJouer{flex:1}}
+@media(max-height:480px){#tTete{padding-top:calc(6px + var(--haut));padding-bottom:10px}#tPort{width:64px;height:64px}#tBas{padding-top:8px;padding-bottom:calc(8px + var(--bas))}#tZoom{top:calc(72px + var(--haut))}}
+.prise{display:flex;justify-content:center;align-items:center;gap:18px}.prise img{width:120px;height:80px;border-radius:8px;box-shadow:0 0 0 2px #0002}.prise canvas{position:static;width:130px;height:130px;border-radius:24px;background:#bfe6f5}
+@media(max-height:480px){.prise img{width:84px;height:56px}.prise canvas{width:78px;height:78px}.prise~p{margin:2px 0}.album{max-height:44vh}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;max-height:52vh;overflow:auto}.album div{display:grid;justify-items:center;line-height:1.2;font-size:14px;overflow-wrap:anywhere}.album canvas{position:static;width:84px;height:84px;border-radius:18px;background:#bfe6f5}.album img{width:30px;height:20px;margin:-12px 0 4px 52px;border-radius:3px;box-shadow:0 0 0 1px #0004}
+@media(min-width:680px){#boite.large.albums{grid-template-columns:minmax(0,1fr);width:min(860px,100%)}}
+#hud{position:fixed;top:calc(10px + var(--haut));left:var(--g);right:var(--d);display:flex;align-items:center;gap:10px;pointer-events:none}
+#hud button{pointer-events:auto}
+#hud div{background:#fff;border-radius:24px;padding:8px 14px;font-weight:700;line-height:1.4;display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud svg{width:22px;height:22px;flex:none}
+#hEssais{margin-left:auto}
+#effets{position:fixed;top:calc(68px + var(--haut));left:var(--g);display:grid;gap:6px;pointer-events:none}
+@media(max-width:600px){#effets{top:calc(152px + var(--haut))}}
+#effets div{position:relative;overflow:hidden;border-radius:12px;padding:4px 12px 8px;font-weight:700;font-size:15px;color:#fff;background:#1a62b8}#effets .piege{background:#b81f22}
+#effets i{position:absolute;left:0;bottom:0;height:5px;background:#fff}
+#bulle{position:fixed;top:calc(74px + var(--haut));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;text-align:center;pointer-events:none;transition:opacity .3s}
+#bulle.off{opacity:0}
+
+#tact{position:fixed;inset:auto 0 0 0;padding:0 var(--d) calc(18px + var(--bas)) var(--g);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#tact>*{pointer-events:auto;touch-action:none}
+#pad{display:flex;gap:6px}
+#pad span,.act{display:grid;place-items:center;width:clamp(66px,17vmin,96px);height:clamp(66px,17vmin,96px);border-radius:50%;background:#fffb;color:var(--ink);box-shadow:0 4px 0 #0003}
+#pad span.on,.act.on{background:#ffd21f;transform:translateY(3px);box-shadow:0 1px 0 #0003}
+#tact svg{width:44%;height:44%}
+#droite{display:flex;gap:10px;align-items:flex-end}
+#bTir{color:var(--rouge)}#bSaut{margin-bottom:34px}
+
+#dlg{position:fixed;inset:0;background:#10142bb3;display:grid;place-items:center;padding:16px;overflow:auto}
+#boite{background:#fff;border-radius:28px;padding:20px 24px;width:min(440px,100%);display:grid;gap:12px;text-align:center}
+#boite h2{font-size:clamp(28px,6vw,36px)}
+.grandes{display:flex;justify-content:center;gap:8px}.grandes svg{width:64px;height:64px}
+.rang{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;justify-items:center;text-align:left}.pal b{grid-column:1/-1;justify-self:start}
+.pal button{width:min(44px,100%);height:auto;min-height:0;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #0002;padding:0}
+.mots,.liste{display:flex;flex-wrap:wrap;gap:8px;text-align:left}.mots b{width:100%}.mots button,.liste button{background:#e9ecf5;border-radius:14px;padding:8px 14px}
+.liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.liste button{min-height:56px;text-align:center}
+.mots button[aria-pressed=true],.liste button[aria-pressed=true],#sup[aria-pressed=true]{background:var(--ink);color:#fff}
+.vign{position:static;width:100%;height:auto;border-radius:18px}
+.regl{display:grid;gap:12px}
+@media(min-width:680px){#boite.large{width:min(760px,100%);grid-template-columns:200px minmax(0,1fr);align-items:center}#boite.large h2,#boite.large .rang{grid-column:1/-1}.regl{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}}
+.pal button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+#apercu{position:sticky;inset:auto;top:0;z-index:1;width:130px;height:130px;margin:auto;border-radius:50%;background:#8fd9ea}
+</style></head><body>
+<canvas id="c" aria-label="Le jeu"></canvas>
+
+<div id="menu">
+  <div id="tete"><h1>Le parcours impossible</h1><div id="droits"><div id="outils"></div><claude-share></claude-share></div></div>
+  <div id="carte"><div>
+    <button id="oTour"></button>
+    <div id="mondes"></div>
+    <div id="choix"><div><h2 id="cNom"></h2><p id="cTxt"></p></div><div id="lance"><button class="sec" id="sup" hidden></button><button class="go" id="jouer">Jouer</button></div></div>
+  </div></div>
+</div>
+
+<div id="tour" hidden>
+  <div id="tTete"><button class="ic" id="tRet" aria-label="Retour au menu"></button><div><h2>Tour du monde</h2><p id="tNb"></p></div><button class="sec" id="tAlbum">Album</button><i id="tBarre"></i></div>
+  <div id="tCarte"><svg id="tSvg" viewBox="0 -30 2000 940" role="img" aria-label="Carte du monde"></svg></div>
+  <div id="tZoom"><button class="ic" id="tPlus" aria-label="Agrandir la carte"></button><button class="ic" id="tMoins" aria-label="Réduire la carte"></button></div>
+  <div id="tBas"><canvas id="tPort" width="240" height="240"></canvas><div id="tInfo"><p id="tNiv"></p><h2><img id="tDrap" alt=""><span id="tNom"></span></h2><p id="tTxt"></p></div>
+    <div id="tAct"><button class="sec" id="tAv" aria-label="Pays précédent"></button><button class="sec" id="tAp" aria-label="Pays suivant"></button><button class="go" id="tJouer">Jouer</button></div></div>
+</div>
+<div id="hud" hidden><button class="ic" id="pause" aria-label="Pause"></button><div id="hNom"></div><div id="hEt" aria-label="Étoiles"></div><div id="hEssais"></div></div>
+<div id="effets" hidden></div>
+<div id="bulle" class="off" role="status"></div>
+<div id="tact" hidden>
+  <div id="pad" aria-label="Gauche et droite"><span></span><span></span></div>
+  <div id="droite"><div class="act" id="bTir" role="button" aria-label="Tirer"></div><div class="act" id="bSaut" role="button" aria-label="Sauter"></div></div>
+</div>
+<div id="dlg" role="dialog" aria-modal="true" hidden><div id="boite"></div></div>
+
+<script src="niveaux.js"></script>
+<script src="moteur.js"></script>
+<script src="pays.js"></script>
+<script src="carte.js"></script>
+<script src="drapeaux.js"></script>
+<script src="mechants.js"></script>
+<script src="dessin.js"></script>
+<script src="dessin-monde.js"></script>
+<script src="musique.js"></script>
+<script src="jeu.js"></script>
+</body></html>
