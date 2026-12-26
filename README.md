@@ -6,6 +6,7 @@ Small browser games for kids. Each game has its own folder and runs in the brows
 |---|---|---|
 | [Le parcours impossible](parcours-impossible/) | French | [Play](https://wassef.github.io/kids-games/parcours-impossible/) |
 | [Mission Cosmos](mission-cosmos/) | French | [Play](https://wassef.github.io/kids-games/mission-cosmos/) |
+| [Les ninjas du cosmos 3D](ninjas-du-cosmos-3d/) | French | [Play](https://wassef.github.io/kids-games/ninjas-du-cosmos-3d/) |
 
 ## Le parcours impossible
 
@@ -34,6 +35,22 @@ The scores and the questions already seen are saved in the browser, so each devi
 
 To add a question, edit `mission-cosmos/index.html` and add a line to the `Q` list: `['question', 'right answer', 'wrong', 'wrong', 'wrong', 'explanation']`.
 
+## Les ninjas du cosmos 3D
+
+A 3D adventure for tablet, phone and computer. The chief alien has stolen a country, and the player beats four bosses to free its people. Each of the four planets has five stages: run, fly, ride a roller coaster, escape a giant monster, then fight the boss. Quiz questions open the doors between some stages. There are six characters and four levels of difficulty, and the "Grand mélange" button mixes all the planets.
+
+On a phone or a tablet, slide a finger to move and use the buttons on the screen. On a computer:
+
+| Key | Action |
+|---|---|
+| Left and right arrows | Move |
+| Up and down arrows | Fly up and down |
+| Space or Up arrow | Jump, press twice to jump higher |
+| X, F or Shift | Shoot, hold to keep shooting |
+| Escape | Pause |
+
+The progress is saved in the browser, so each device has its own. The game needs a browser with WebGL.
+
 ## Run it on your computer
 
 Open the `index.html` of a game in a browser. The games are plain HTML and JavaScript, without a build step.
@@ -41,3 +58,5 @@ Open the `index.html` of a game in a browser. The games are plain HTML and JavaS
 ## Licences
 
 In Le parcours impossible, the map, the flags and the list of countries come from open data. The sources and their licences are in [`LICENCES.md`](parcours-impossible/LICENCES.md).
+
+Les ninjas du cosmos 3D uses three.js, under the MIT licence. See [`LICENCES.md`](ninjas-du-cosmos-3d/LICENCES.md).
