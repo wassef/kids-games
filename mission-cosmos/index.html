@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mission Cosmos</title>
+<meta name="claude:search" content="A French quiz game for kids, made for phones and tablets. The player customises an astronaut, picks a theme (space, animals, geography, sport, science, history, games and heroes, mental maths, or a mix), travels from planet to planet by answering timed trivia questions that do not repeat, earns points and stars, then fights a one-eyed boss. Bright cobalt blue retro space poster look with cartoon planets, sounds and confetti. Also: quiz culture générale enfants.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--sky:#2438cc;--deep:#1a2799;--ink:#10164d;--cream:#fff6e6;--coral:#ff5a45;--coral2:#c8301f;--sun:#ffd23f;--sun2:#d99a12;--pink:#ffb9c8;--ok:#17805a;--no:#c02a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--cream);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+h1,h2,.big{font-family:"Titan One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,64px)}h2{font-size:clamp(28px,7.5vw,38px)}
+p{margin:0}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#app{position:relative;height:100%;max-width:760px;margin:auto}
+.screen{height:100%;display:flex;flex-direction:column;padding:16px;gap:14px;overflow-y:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:48px;border-radius:18px;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.btn{background:var(--cream);color:var(--ink);font-weight:800;padding:12px 22px;box-shadow:0 5px 0 #b9b3cf;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b9b3cf}
+.go{background:var(--coral);color:#fff;font:400 24px/1 "Titan One",Nunito,sans-serif;box-shadow:0 6px 0 var(--coral2);padding:18px 28px}
+.go:active{box-shadow:0 2px 0 var(--coral2)}
+.round{width:48px;height:48px;padding:0;background:var(--deep);display:grid;place-items:center;flex:none;border-radius:50%}
+.round svg{width:24px;height:24px;fill:none;stroke:var(--cream);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;align-items:center;gap:12px}.bar>:nth-child(2){flex:1}
+svg{display:block}
+
+/* accueil */
+.home{text-align:center;overflow:hidden}
+.home .top{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.pose{flex:1 1 200px;min-height:170px;display:grid;place-items:end center}
+.pose svg{height:100%;max-height:400px;width:auto;max-width:90%;animation:hop 2.6s ease-in-out infinite}
+.foot{display:grid;gap:14px;color:var(--ink);padding-bottom:6px;width:min(100%,420px);margin:auto}
+@keyframes hop{50%{transform:translateY(-10px)}}
+
+/* hangar */
+.sheet{background:var(--cream);color:var(--ink);border-radius:28px;padding:18px;display:grid;gap:14px}
+.sheet label,.sheet .lab{font-weight:800;display:block;margin-bottom:6px}
+.sheet input{width:100%;height:50px;border-radius:14px;border:3px solid var(--ink);padding:0 14px;background:#fff;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 0 0 7px var(--coral)}
+.chip{border:3px solid var(--ink);padding:6px 14px;font-weight:800;border-radius:16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+
+/* carte */
+.themes{flex:none;padding:14px 16px;gap:10px}.themes .row{gap:8px}.themes .chip{min-height:44px;padding:4px 12px;font-size:16px}
+.what{display:flex;justify-content:space-between;gap:12px}.what b{color:var(--coral2)}
+.map{position:relative;display:grid;gap:10px;flex:none;padding:6px 0 20px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.stop{position:relative;display:flex;align-items:center;gap:14px;text-align:left;height:132px;width:min(100%,330px);padding:0}
+.stop:nth-of-type(even){justify-self:end;flex-direction:row-reverse;text-align:right}
+.stop .pl{width:122px;height:122px;flex:none}
+.stop .pl svg{width:100%;height:100%;overflow:visible}
+.stop b{font:400 24px/1.1 "Titan One",Nunito,sans-serif;display:block}
+.stop[disabled]{cursor:default}.stop[disabled] .pl{filter:brightness(.5) saturate(.55)}
+.stop:not([disabled]):active .pl{transform:scale(.94)}
+.next .pl{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.stars{display:inline-flex;gap:3px;vertical-align:middle}.stars svg{width:22px;height:22px}
+
+/* jeu */
+.game{gap:10px;overflow-x:hidden;justify-content:safe center}
+.hud .big{font-size:24px}
+.lives{display:flex;gap:4px}.lives svg{width:28px;height:28px}
+.time{height:14px;border-radius:9px;background:var(--deep);overflow:hidden;flex:none}
+.time i{display:block;height:100%;background:var(--sun);border-radius:9px;transform-origin:left}
+.time.low i{background:var(--coral)}
+.scene{position:relative;flex:1 1 150px;min-height:128px;max-height:460px}
+.scene>*{position:absolute}
+.scene .goal{right:-6%;top:4%;height:92%;aspect-ratio:1}
+.scene .goal svg{width:100%;height:100%;overflow:visible}
+.scene .me{bottom:6%;height:64%;transition:left .7s cubic-bezier(.3,1.4,.5,1);left:0}
+.scene .me svg{height:100%;width:auto;animation:hop 2.2s ease-in-out infinite}
+.boss .goal{height:88%;top:12%;aspect-ratio:26/24;right:0}
+.hp{left:0;right:0;top:0;display:flex;gap:10px;align-items:center;font-weight:800;z-index:2}
+.hp div{flex:1;display:flex;gap:4px}.hp i{flex:1;height:14px;border-radius:7px;background:var(--coral)}.hp i.off{background:var(--deep)}
+.ray{left:22%;right:32%;top:58%;height:12px;border-radius:9px;background:var(--sun);transform-origin:left;transform:scaleX(0);z-index:1}
+.ray.on{animation:ray .5s ease-out}
+@keyframes ray{40%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.slime{right:34%;top:55%;width:34px;height:34px;border-radius:50% 50% 50% 14px;background:#e8336d;opacity:0;z-index:1}
+.slime.on{animation:slime .55s ease-in}
+@keyframes slime{0%{opacity:1;transform:none}100%{opacity:1;transform:translateX(-42vmin) scale(1.5)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-12px) rotate(-4deg)}40%{transform:translateX(12px) rotate(4deg)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.ask{background:var(--cream);color:var(--ink);border-radius:24px;padding:16px 18px;min-height:118px;display:grid;align-content:center;gap:4px;flex:none}
+.ask .q{font-weight:800;font-size:20px;line-height:1.25;text-wrap:balance}
+.ask .big{font-size:22px}.ask .big.ok{color:var(--ok)}.ask .big.no{color:var(--no)}
+.ans{display:grid;gap:10px;flex:none}
+@media(min-width:560px){.ans{grid-template-columns:1fr 1fr}}
+.ans button{background:#fff;color:var(--ink);font-weight:800;padding:10px 16px;text-align:left;min-height:54px;box-shadow:0 5px 0 #aeb6ea;line-height:1.2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ans button:active{transform:translateY(3px)}
+.ans button[disabled]{cursor:default;transform:none}
+.ans .good{background:var(--ok);color:#fff;box-shadow:0 5px 0 #0c5239}
+.ans .bad{background:var(--no);color:#fff;box-shadow:0 5px 0 #7d1522}
+.ans .dim{background:#aeb8f3;box-shadow:none}
+.ans svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.cont{flex:none;margin-bottom:8px}.cont.hide{visibility:hidden}
+@media(max-height:720px){.game{padding:10px 14px;gap:8px}.ask{min-height:100px;padding:10px 16px}.ask .q{font-size:18px}.ask p{line-height:1.3}.ans{gap:9px}.ans button{min-height:48px;padding:6px 14px}.game .go{padding:14px}.scene{min-height:112px}}
+
+/* fin */
+.end{text-align:center;align-items:center;justify-content:safe center}
+.end .pose{flex:0 1 270px;width:100%}
+.end .stars svg{width:58px;height:58px}.end .stars svg:nth-child(2){transform:translateY(-10px)}
+.end .pts{font-size:46px;color:var(--sun)}
+.end .foot{margin:0}
+.end .sheet{width:min(100%,420px);gap:6px}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(900deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#fx{display:none}}
+</style>
+</head>
+<body>
+<svg id="bg" preserveAspectRatio="xMidYMax slice" viewBox="0 0 800 1000" aria-hidden="true"></svg>
+<main id="app"></main>
+<div id="fx" aria-hidden="true"></div>
+<script>
+{
+/* ---------- LES QUESTIONS, par thème puis par difficulté (facile, moyen, difficile)
+   Chaque ligne : [question, bonne réponse, 3 mauvaises réponses, explication] ---------- */
+const THEMES={mix:'Tout mélangé',espace:'Espace',animaux:'Animaux',monde:'Monde',sport:'Sport',science:'Sciences',histoire:'Histoire',heros:'Jeux et héros',calcul:'Calcul'};
+const Q={
+espace:[[
+['Quelle est l’étoile la plus proche de la Terre ?','Le Soleil','L’étoile Polaire','Sirius','La Lune','Eh oui, le Soleil est une étoile ! Il est à environ 150 millions de km.'],
+['Qui a marché le premier sur la Lune ?','Neil Armstrong','Youri Gagarine','Thomas Pesquet','Christophe Colomb','C’était en juillet 1969, avec la mission Apollo 11.'],
+['Combien y a-t-il de planètes dans le système solaire ?','8','5','12','100','Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus et Neptune.'],
+['Quelle planète est surnommée « la planète bleue » ?','La Terre','Mars','Saturne','Mercure','Vue de l’espace, elle est bleue grâce à ses océans.'],
+['Autour de quoi tourne la Lune ?','La Terre','Mars','Jupiter','Vénus','Elle en fait le tour en 27 jours environ.'],
+['Combien de temps met la Terre pour tourner sur elle-même ?','Un jour','Une heure','Un mois','Un an','C’est pour ça qu’il y a le jour et la nuit.'],
+['Pourquoi faut-il une combinaison pour sortir dans l’espace ?','Il n’y a pas d’air','Pour être à la mode','Il pleut trop','Pour courir plus vite','La combinaison donne de l’air et protège du froid et du chaud.'],
+['Comment s’appellent les grands trous ronds de la Lune ?','Des cratères','Des volcans','Des piscines','Des tunnels','Ils ont été creusés par des météorites tombées sur la Lune.'],
+['Pourquoi la Lune brille-t-elle la nuit ?','Le Soleil l’éclaire','Elle est en feu','Elle a des lampes','C’est une étoile','La Lune ne fabrique pas de lumière : elle renvoie celle du Soleil.']],[
+['Pourquoi Mars est-elle rouge ?','Son sol est rouillé','Elle est en feu','Elle est couverte de fleurs','Elle est peinte','Son sol contient du fer qui a rouillé, comme un vieux clou.'],
+['Comment s’appelle le volcan géant de Mars ?','Olympus Mons','L’Etna','Le Vésuve','Le Mont Blanc','Il est plus de 2 fois plus haut que l’Everest !'],
+['Combien de lunes a Mars ?','2','0','1','50','Elles s’appellent Phobos et Déimos.'],
+['C’est quoi, Perseverance ?','Un robot sur Mars','Une étoile','Une planète','Un restaurant','Ce robot à 6 roues s’est posé sur Mars en 2021.'],
+['Qu’est-ce qui a volé sur Mars en 2021 ?','Un petit hélicoptère','Un avion de ligne','Un oiseau','Une montgolfière','Il s’appelait Ingenuity et pesait moins de 2 kg.'],
+['Quelle planète est la plus proche du Soleil ?','Mercure','Vénus','La Terre','Mars','C’est aussi la plus petite des 8 planètes.'],
+['Quelle est la planète la plus chaude ?','Vénus','Mercure','Mars','Jupiter','Environ 460 °C ! Son air épais garde la chaleur comme une serre.'],
+['Combien de temps dure un jour sur Mars ?','Un peu plus de 24 heures','2 heures','Une semaine','Un an','Un jour martien dure environ 24 h 40, presque comme chez nous.'],
+['Mars est…','Plus petite que la Terre','Plus grande que la Terre','Plus grande que Jupiter','Plus grande que le Soleil','Mars est environ 2 fois moins large que la Terre.'],
+['Quelle est la plus grande planète du système solaire ?','Jupiter','Saturne','La Terre','Neptune','Elle est environ 11 fois plus large que la Terre.'],
+['La Grande Tache rouge de Jupiter, c’est…','Une tempête géante','Un volcan','Un océan','Un cratère','Cette tempête est plus grande que la Terre !'],
+['De quoi Jupiter est-elle surtout faite ?','De gaz','De bois','De sable','De métal','C’est une géante gazeuse : on ne pourrait pas marcher dessus.'],
+['Qui a vu 4 lunes de Jupiter en 1610 avec sa lunette ?','Galilée','Napoléon','Albert Einstein','Léonard de Vinci','On les appelle encore les lunes galiléennes.'],
+['Combien de temps met la lumière du Soleil pour arriver ici ?','Environ 8 minutes','1 seconde','Une journée','Un an','Quand tu vois le Soleil, tu le vois comme il était il y a 8 minutes.'],
+['Que trouve-t-on entre Mars et Jupiter ?','La ceinture d’astéroïdes','La Lune','Le Soleil','Vénus','Des centaines de milliers de rochers y tournent autour du Soleil.'],
+['Quelle est la plus grande lune du système solaire ?','Ganymède','Notre Lune','Phobos','Titan','Elle tourne autour de Jupiter et est plus large que Mercure.'],
+['Que fait la Terre en un an ?','Un tour du Soleil','Un tour de la Lune','Un tour de Mars','Elle ne bouge pas','Elle file à environ 30 km par seconde !'],
+['Qui a été le premier humain dans l’espace ?','Youri Gagarine','Neil Armstrong','Buzz Aldrin','Thomas Pesquet','C’était le 12 avril 1961. Son vol a duré 108 minutes.']],[
+['De quoi sont faits les anneaux de Saturne ?','De glace et de roches','D’or','De nuages','De feu','Il y a des grains minuscules et des blocs gros comme des maisons.'],
+['Quelle planète flotterait dans une baignoire géante ?','Saturne','La Terre','Mars','Mercure','Saturne est moins dense que l’eau. Il faut juste trouver la baignoire !'],
+['Quelle planète tourne couchée sur le côté ?','Uranus','La Terre','Mars','Jupiter','Elle a peut-être été renversée par un énorme choc.'],
+['Quelle planète est la plus loin du Soleil ?','Neptune','Uranus','Saturne','Jupiter','Elle met environ 165 ans pour faire un tour du Soleil.'],
+['Qu’est-ce que Pluton ?','Une planète naine','Une étoile','Une lune de Mars','Une comète','Elle a changé de catégorie en 2006.'],
+['Laïka, partie dans l’espace en 1957, était…','Une chienne','Une chatte','Une souris','Une tortue','C’est le premier animal à avoir tourné autour de la Terre.'],
+['À quelle altitude vole la Station spatiale internationale ?','Environ 400 km','Environ 4 km','Environ 40 000 km','Sur la Lune','Un avion de ligne vole à environ 10 km.'],
+['En combien de temps la Station spatiale fait-elle le tour de la Terre ?','Environ 90 minutes','Une journée','Une semaine','Un an','Les astronautes voient environ 16 levers de Soleil par jour !'],
+['Qui a été la première femme dans l’espace ?','Valentina Terechkova','Claudie Haigneré','Marie Curie','Sally Ride','Elle a volé seule pendant presque 3 jours, en 1963.'],
+['Comment s’appelle notre galaxie ?','La Voie lactée','Andromède','Le Grand Chariot','La Ceinture d’Orion','Elle contient plus de 100 milliards d’étoiles.'],
+['Que peut-il ressortir d’un trou noir ?','Rien, même pas la lumière','Une fusée très rapide','La lumière','Un astronaute','Sa gravité est si forte que même la lumière reste coincée.'],
+['Quel télescope géant a été lancé à Noël 2021 ?','James Webb','Hubble','Galilée','Apollo','Son miroir doré mesure 6,5 mètres de large.'],
+['Une année-lumière, ça mesure…','Une distance','Une durée','Un poids','Une température','C’est la distance que la lumière parcourt en un an.'],
+['Une étoile filante, c’est…','Un petit caillou qui brûle','Une étoile qui tombe','Une fusée','Un bout de Lune','Il brûle en traversant l’air de la Terre à toute vitesse.'],
+['Quelle grande galaxie est notre voisine ?','Andromède','La Voie lactée','Orion','Cassiopée','Sa lumière met environ 2,5 millions d’années pour arriver ici.'],
+['Quelle fusée a emmené des humains vers la Lune en 1969 ?','Saturn V','Ariane 6','Falcon 9','Spoutnik','Elle mesurait 110 mètres, comme un immeuble de 36 étages.'],
+['De quoi le Soleil est-il surtout fait ?','D’hydrogène','De lave','De charbon','De pierre','L’hydrogène est le gaz le plus léger de l’Univers.'],
+['Comment s’appelle l’explosion d’une étoile géante ?','Une supernova','Une éclipse','Une comète','Une marée','Elle peut briller plus fort que toute une galaxie.'],
+['Quel est l’âge de l’Univers ?','Environ 13,8 milliards d’années','2026 ans','1 million d’années','500 ans','Tout a commencé avec le Big Bang.'],
+['Dans la Station spatiale, pourquoi les astronautes flottent-ils ?','Ils tombent autour de la Terre','Il n’y a plus de gravité','Ils ont des ailes','Il y a du vent','La station tombe sans arrêt, mais si vite qu’elle rate toujours la Terre !'],
+['D’où décolle la fusée européenne Ariane 6 ?','De Kourou, en Guyane','De Paris','De Genève','De la Lune','Kourou est près de l’équateur, ce qui donne un élan à la fusée.'],
+['Qui a été le premier Suisse dans l’espace ?','Claude Nicollier','Roger Federer','Bertrand Piccard','Guillaume Tell','Il a volé 4 fois et a même aidé à réparer le télescope Hubble.'],
+['Combien de temps dure une année sur Mercure ?','88 jours','365 jours','10 ans','1 heure','Tu y fêterais ton anniversaire tous les 3 mois !'],
+['Quelle température fait-il à la surface du Soleil ?','Environ 5 500 °C','100 °C','500 °C','37 °C','Et au centre, c’est environ 15 millions de degrés.']]],
+animaux:[[
+['Quel est le plus grand animal du monde ?','La baleine bleue','L’éléphant','La girafe','Le requin blanc','Elle peut mesurer 30 mètres, plus long que deux bus !'],
+['Combien de pattes a une araignée ?','8','6','4','10','Les insectes en ont 6 : l’araignée n’est donc pas un insecte.'],
+['Quel est l’animal le plus rapide sur la terre ferme ?','Le guépard','Le lion','Le cheval','Le lièvre','Il peut courir à environ 100 km/h, mais pas longtemps.'],
+['Quel animal a le plus long cou ?','La girafe','Le chameau','L’autruche','Le cygne','Son cou a 7 os, comme le tien, mais ils sont énormes.'],
+['Que mange un panda géant presque tout le temps ?','Du bambou','Du poisson','Des bananes','Du miel','Il en mange plus de 10 kg par jour.'],
+['Comment s’appelle le petit de la vache ?','Le veau','Le poulain','L’agneau','Le chevreau','Le poulain est le petit du cheval et l’agneau celui du mouton.'],
+['Que fabriquent les abeilles ?','Du miel','Du lait','De la soie','Du chocolat','Une abeille en fabrique moins d’une petite cuillère dans toute sa vie.'],
+['Lequel de ces oiseaux ne sait pas voler ?','Le manchot','L’aigle','Le pigeon','La mouette','En revanche, c’est un champion de natation.'],
+['Où vivent les manchots empereurs ?','En Antarctique','Au pôle Nord','En Afrique','En Suisse','Les ours blancs vivent au nord : ils ne se rencontrent jamais !'],
+['Que devient la chenille ?','Un papillon','Une abeille','Une araignée','Un ver de terre','Elle se transforme bien à l’abri, dans sa chrysalide.'],
+['Quel dinosaure avait trois cornes ?','Le tricératops','Le diplodocus','Le vélociraptor','Le tyrannosaure','Son nom veut dire « tête à trois cornes ».'],
+['Comment s’appelle la femelle du cheval ?','La jument','La brebis','L’ânesse','La truie','Son petit s’appelle le poulain.']],[
+['Combien de cœurs a une pieuvre ?','3','1','2','8','Et en plus, son sang est bleu !'],
+['Quel mammifère sait vraiment voler ?','La chauve-souris','L’écureuil volant','Le koala','Le dauphin','Piège : l’écureuil volant ne fait que planer d’arbre en arbre.'],
+['Le dauphin est…','Un mammifère','Un poisson','Un reptile','Un insecte','Il respire de l’air et nourrit ses petits avec du lait.'],
+['Quel animal est célèbre pour changer de couleur ?','Le caméléon','Le crocodile','Le hérisson','Le castor','Il change surtout de couleur pour « parler » aux autres caméléons.'],
+['Quel est le plus grand oiseau du monde ?','L’autruche','L’aigle royal','Le flamant rose','Le cygne','Elle peut mesurer plus de 2,5 mètres, mais elle ne vole pas.'],
+['Quel animal construit des barrages ?','Le castor','La loutre','Le blaireau','Le renard','Il coupe des arbres avec ses dents, qui poussent toute sa vie.'],
+['Pourquoi les flamants sont-ils roses ?','À cause de ce qu’ils mangent','À cause du soleil','Ils se maquillent','Ils naissent roses','Leur couleur vient des algues et des crevettes. Les bébés sont gris !'],
+['Quel animal porte son bébé dans une poche ?','Le kangourou','Le lama','Le zèbre','L’ours','À la naissance, le bébé est à peine plus gros qu’un haricot.'],
+['Quel est le plus grand félin du monde ?','Le tigre','Le lion','Le léopard','Le guépard','Un grand tigre peut peser plus de 250 kg.'],
+['Comment la chauve-souris se repère-t-elle dans le noir ?','Avec l’écho de ses cris','Avec une lampe','Avec ses moustaches','Elle suit les étoiles','Ça s’appelle l’écholocation. Les dauphins font pareil.'],
+['Combien de bosses a un dromadaire ?','1','2','3','0','Le chameau en a 2. Dedans, il y a de la graisse, pas de l’eau.'],
+['Comment les fourmis retrouvent-elles leur chemin ?','Elles suivent des odeurs','Elles ont une boussole','Elles comptent les arbres','Elles crient','Chaque fourmi laisse une trace parfumée pour les suivantes.']],[
+['Quel mammifère pond des œufs ?','L’ornithorynque','Le koala','Le hérisson','La loutre','Il a un bec de canard et vit en Australie.'],
+['Combien de poches a l’estomac d’une vache ?','4','1','2','10','Elle avale l’herbe, puis la fait remonter pour la mâcher encore.'],
+['Quel animal a des empreintes digitales très proches des nôtres ?','Le koala','Le chien','Le lapin','Le cochon','Même au microscope, on peut les confondre !'],
+['Quel oiseau peut voler en arrière ?','Le colibri','Le perroquet','Le corbeau','L’hirondelle','Ses ailes battent des dizaines de fois par seconde.'],
+['Que fait un entomologiste ?','Il étudie les insectes','Il étudie les étoiles','Il soigne les dents','Il fouille les pyramides','On connaît environ un million d’espèces d’insectes.'],
+['Quel animal peut vivre plus de 250 ans ?','Le requin du Groenland','L’éléphant','Le perroquet','Le crocodile','Il nage très lentement dans l’eau glacée du nord.'],
+['De quelle couleur est la peau de l’ours polaire, sous ses poils ?','Noire','Blanche','Rose','Verte','Et ses poils sont transparents, pas blancs !'],
+['Quel oiseau est le plus rapide du monde en plongeant ?','Le faucon pèlerin','L’aigle royal','L’hirondelle','Le pigeon','Il peut dépasser 300 km/h quand il attaque.'],
+['Quels animaux descendent des dinosaures ?','Les oiseaux','Les crocodiles','Les serpents','Les éléphants','Une poule est donc une lointaine cousine du tyrannosaure !'],
+['Chez l’hippocampe, qui porte les bébés ?','Le papa','La maman','La grand-mère','Personne','Le mâle garde les œufs dans une poche sur son ventre.']]],
+monde:[[
+['Quel est le plus grand océan ?','L’océan Pacifique','L’océan Atlantique','L’océan Indien','L’océan Arctique','Il couvre à lui seul environ un tiers de la Terre.'],
+['Quelle est la plus haute montagne du monde ?','L’Everest','Le Mont Blanc','Le Cervin','Le Kilimandjaro','Son sommet est à 8 849 mètres.'],
+['Quel est le plus grand pays du monde ?','La Russie','La Chine','Le Canada','Les États-Unis','Quand le jour se lève d’un côté, il se couche de l’autre !'],
+['Où se trouve la tour Eiffel ?','À Paris','À Londres','À Rome','À Genève','Elle a été construite pour une grande exposition, en 1889.'],
+['Dans quel pays sont les pyramides de Gizeh ?','L’Égypte','L’Italie','Le Japon','L’Espagne','La plus grande a environ 4 500 ans.'],
+['Sur quel continent se trouve la Suisse ?','L’Europe','L’Asie','L’Afrique','L’Amérique','Elle a 5 voisins : France, Allemagne, Autriche, Liechtenstein, Italie.'],
+['Quel pays a la forme d’une botte ?','L’Italie','L’Allemagne','La Grèce','Le Portugal','On dirait même qu’elle tape dans un ballon : la Sicile !'],
+['Dans quel pays se trouve la Grande Muraille ?','La Chine','Le Brésil','L’Inde','La Grèce','Avec toutes ses parties, elle mesure plus de 20 000 km.'],
+['Qu’est-ce que le Sahara ?','Un désert','Un océan','Une ville','Une montagne','C’est le plus grand désert chaud du monde. Il est en Afrique.'],
+['Dans quel pays vivent les kangourous ?','L’Australie','L’Autriche','Le Brésil','Le Canada','Ne confonds pas avec l’Autriche, qui est en Europe !']],[
+['Quel est le plus petit pays du monde ?','Le Vatican','Monaco','Le Liechtenstein','Malte','Il se trouve au milieu de la ville de Rome.'],
+['Combien de langues nationales a la Suisse ?','4','1','2','6','L’allemand, le français, l’italien et le romanche.'],
+['Quel fleuve traverse Paris ?','La Seine','Le Rhône','La Loire','Le Rhin','Le Rhône, lui, traverse le lac Léman et Genève.'],
+['Dans quel pays se trouve le Machu Picchu ?','Le Pérou','Le Mexique','Le Brésil','L’Espagne','Cette cité inca est perchée à environ 2 400 mètres.'],
+['Quel pays a une feuille d’érable sur son drapeau ?','Le Canada','Le Japon','La Suède','L’Australie','C’est avec l’érable qu’on fait le sirop pour les crêpes.'],
+['Quel pays a un drapeau carré ?','La Suisse','La France','L’Italie','L’Espagne','Il n’y a qu’un autre pays dans ce cas : le Vatican.'],
+['Quel océan sépare l’Europe de l’Amérique ?','L’Atlantique','Le Pacifique','L’océan Indien','La Méditerranée','En avion, il faut environ 8 heures pour aller de Paris à New York.'],
+['Quelle est la plus grande forêt tropicale ?','L’Amazonie','La Forêt-Noire','La forêt des Ardennes','La forêt du Jura','Elle est en Amérique du Sud, surtout au Brésil.'],
+['Dans quelle mer flotte-t-on sans nager ?','La mer Morte','La mer du Nord','La mer Noire','La mer Baltique','Elle est tellement salée que ton corps remonte tout seul.'],
+['Comment s’appelle la ligne imaginaire au milieu de la Terre ?','L’équateur','L’horizon','La banquise','La frontière','Elle sépare l’hémisphère nord de l’hémisphère sud.'],
+['Quelle monnaie utilise-t-on au Japon ?','Le yen','L’euro','Le dollar','Le franc','En Suisse, c’est le franc.'],
+['Sur quel continent se trouve le Kenya ?','L’Afrique','L’Asie','L’Europe','L’Amérique','On peut y voir des lions, des girafes et des éléphants.']],[
+['Combien y a-t-il de cantons en Suisse ?','26','12','50','101','Le plus récent est le Jura, créé en 1979.'],
+['Quel pays a le plus d’habitants ?','L’Inde','La Chine','Les États-Unis','La Russie','Elle a dépassé la Chine en 2023, avec plus de 1,4 milliard d’habitants.'],
+['Quelle ville est à la fois en Europe et en Asie ?','Istanbul','Rome','Le Caire','Athènes','On peut changer de continent en traversant un pont !'],
+['Quel est le plus grand désert, si on compte les déserts froids ?','L’Antarctique','Le Sahara','Le désert de Gobi','La Forêt-Noire','Un désert, c’est un endroit très sec, pas forcément chaud.'],
+['Quel est le lac le plus profond du monde ?','Le lac Baïkal','Le lac Léman','Le lac Victoria','Le Loch Ness','Il est en Russie et descend à plus de 1 600 mètres.'],
+['Quelle est la plus grande île du monde ?','Le Groenland','Madagascar','L’Islande','La Corse','L’Australie est plus grande, mais c’est un continent.'],
+['Quelle langue parle-t-on au Brésil ?','Le portugais','L’espagnol','Le brésilien','L’anglais','Le Portugal y est arrivé en bateau en 1500.']]],
+sport:[[
+['Combien de joueurs a une équipe de foot sur le terrain ?','11','9','7','15','Le gardien est compris dans les 11.'],
+['Combien d’anneaux y a-t-il sur le drapeau olympique ?','5','4','6','3','Ils représentent les 5 parties du monde réunies par le sport.'],
+['Au foot, quel joueur peut attraper le ballon avec les mains ?','Le gardien','Le capitaine','L’attaquant','Le défenseur','Mais seulement dans sa surface de réparation.'],
+['Quel sport se joue avec une raquette et un volant ?','Le badminton','Le tennis','Le golf','Le handball','Les champions frappent le volant à plus de 400 km/h.'],
+['Combien de temps dure un match de foot, sans prolongations ?','90 minutes','60 minutes','45 minutes','120 minutes','Deux mi-temps de 45 minutes, plus le temps ajouté.'],
+['Tous les combien d’années ont lieu les Jeux olympiques d’été ?','4 ans','1 an','10 ans','7 ans','Ceux d’hiver aussi, mais ils sont décalés de 2 ans.'],
+['Quelle médaille reçoit-on pour la deuxième place ?','L’argent','L’or','Le bronze','Le chocolat','Et le bronze pour la troisième place.'],
+['Quel carton fait sortir un joueur de foot du terrain ?','Le rouge','Le bleu','Le vert','Le blanc','Deux cartons jaunes dans un match donnent aussi un rouge.'],
+['Dans quel sport fait-on tomber 10 quilles ?','Le bowling','Le billard','Le golf','Le curling','Toutes les quilles en un seul lancer, c’est un strike.'],
+['Quel sport a rendu Roger Federer célèbre ?','Le tennis','Le foot','Le ski','Le judo','Ce Suisse a gagné 20 tournois du Grand Chelem.']],[
+['Au basket, combien vaut un panier marqué de très loin ?','3 points','1 point','2 points','5 points','Il faut tirer derrière la grande ligne en arc de cercle.'],
+['Quelle ceinture porte un débutant au judo ?','La blanche','La noire','La bleue','La marron','La noire demande plusieurs années d’entraînement.'],
+['Combien de joueurs a une équipe de basket sur le terrain ?','5','6','7','11','Les remplaçants peuvent entrer très souvent.'],
+['Quel pays a gagné la Coupe du monde de foot en 2018 ?','La France','La Croatie','Le Brésil','L’Allemagne','La France a battu la Croatie 4 à 2 en finale.'],
+['Quel pays a gagné la Coupe du monde de foot en 2022 ?','L’Argentine','La France','Le Brésil','Le Maroc','Aux tirs au but contre la France, avec Lionel Messi.'],
+['Comment s’appelle la grande course de vélo de juillet ?','Le Tour de France','Le Grand Prix','La Coupe Davis','Le marathon','Le premier du classement porte un maillot jaune.'],
+['Quelle est la longueur d’un marathon ?','Environ 42 km','10 km','21 km','100 km','Exactement 42,195 km. Les meilleurs mettent à peine plus de 2 heures.'],
+['Au tennis, quel score vient après 15 et 30 ?','40','45','50','60','Personne n’est tout à fait sûr de l’origine de ce drôle de comptage.'],
+['Quel sport se joue avec un ballon ovale ?','Le rugby','Le handball','Le volley','Le water-polo','Avec cette forme, ses rebonds sont imprévisibles.'],
+['Quelle est la nage la plus rapide ?','Le crawl','La brasse','Le dos','Le papillon','La brasse est la plus lente des quatre.'],
+['Quels sont les 3 sports du triathlon ?','Natation, vélo, course','Ski, vélo, tir','Judo, boxe, course','Tennis, golf, natation','On les fait l’un après l’autre, sans pause.'],
+['Quelle ville a accueilli les Jeux olympiques d’été en 2024 ?','Paris','Tokyo','Londres','Genève','Les athlètes ont défilé en bateau sur la Seine.']],[
+['Qui a couru le 100 mètres en 9,58 secondes ?','Usain Bolt','Carl Lewis','Kylian Mbappé','Michael Phelps','C’était en 2009, à Berlin. Il vient de Jamaïque.'],
+['Où avaient lieu les Jeux olympiques de l’Antiquité ?','À Olympie, en Grèce','À Rome','À Paris','En Égypte','Ils ont commencé il y a environ 2 800 ans.'],
+['Quelle ville suisse est la « capitale olympique » ?','Lausanne','Genève','Zurich','Berne','On peut y visiter le Musée olympique, au bord du lac Léman.'],
+['Combien de joueurs a une équipe de volley sur le terrain ?','6','5','7','11','Elle a droit à 3 touches pour renvoyer le ballon.'],
+['Quel sportif a gagné 28 médailles olympiques ?','Michael Phelps','Usain Bolt','Roger Federer','Lionel Messi','Ce nageur américain en a gagné 23 en or !'],
+['Le fleuret, l’épée et le sabre sont les armes de quel sport ?','L’escrime','Le tir à l’arc','Le judo','Le biathlon','Une lampe s’allume quand un tireur est touché.'],
+['Quels sports mélange le biathlon ?','Ski de fond et tir','Vélo et natation','Course et saut','Patinage et hockey','Difficile de viser juste quand le cœur bat très vite !'],
+['Combien de trous a un parcours de golf complet ?','18','10','25','50','Les petits parcours en ont 9.'],
+['Quel sport traditionnel suisse se pratique dans la sciure ?','La lutte suisse','Le curling','Le hockey','L’escalade','Les lutteurs s’attrapent par une solide culotte en toile.'],
+['Au hockey sur glace, combien de joueurs par équipe sont sur la glace ?','6','5','11','9','Le gardien et 5 joueurs, sauf en cas de pénalité.']]],
+science:[[
+['Quel organe fait circuler le sang ?','Le cœur','Les poumons','L’estomac','Le cerveau','Il bat environ 100 000 fois par jour.'],
+['À quelle température l’eau gèle-t-elle ?','0 °C','10 °C','100 °C','50 °C','En dessous de 0 °C, elle devient de la glace.'],
+['La vue, l’ouïe, l’odorat, le goût et…','Le toucher','Le rire','La mémoire','Le sommeil','Ce sont les 5 sens qu’on apprend à l’école.'],
+['Avec quoi respire-t-on ?','Les poumons','Le foie','Les reins','Les muscles','Tu respires environ 20 000 fois par jour.'],
+['En peinture, que donne le bleu avec le jaune ?','Du vert','De l’orange','Du violet','Du rose','Et le rouge avec le jaune donne de l’orange.'],
+['De quoi une plante a-t-elle besoin pour grandir ?','De lumière et d’eau','De chocolat','De sel','De musique','Elle a aussi besoin d’air et de ce qu’elle trouve dans la terre.'],
+['Que mesure un thermomètre ?','La température','Le poids','L’heure','La distance','La température normale de ton corps est d’environ 37 °C.'],
+['Dans un arc-en-ciel, on compte en général…','7 couleurs','2 couleurs','4 couleurs','20 couleurs','Rouge, orange, jaune, vert, bleu, indigo et violet.'],
+['Quel objet attire le fer ?','Un aimant','Une éponge','Un miroir','Une gomme','La Terre elle-même est un aimant géant. Merci la boussole !'],
+['Quelle partie du corps te permet de réfléchir ?','Le cerveau','Le genou','Le cœur','Le ventre','Il pèse environ 1,3 à 1,4 kg chez l’adulte.']],[
+['Quel est le plus grand organe de ton corps ?','La peau','Le cœur','Le cerveau','L’estomac','Celle d’un adulte étalée ferait presque 2 mètres carrés.'],
+['Combien de dents a un adulte, avec les dents de sagesse ?','32','20','50','12','Les enfants ont 20 dents de lait.'],
+['À quelle température l’eau bout-elle, au bord de la mer ?','100 °C','50 °C','200 °C','37 °C','En haut d’une montagne, elle bout à une température plus basse.'],
+['Quel gaz fait monter les ballons de fête ?','L’hélium','L’oxygène','La vapeur','Le gaz carbonique','Il est bien plus léger que l’air.'],
+['Qu’est-ce qui voyage le plus vite ?','La lumière','Le son','Une fusée','Un avion de chasse','C’est pour ça qu’on voit l’éclair avant d’entendre le tonnerre.'],
+['Où se trouve le plus petit os de ton corps ?','Dans l’oreille','Dans le nez','Dans le petit doigt','Dans un orteil','Il s’appelle l’étrier et mesure environ 3 millimètres.'],
+['À quoi servent les globules blancs ?','À combattre les microbes','À digérer','À voir la nuit','À faire pousser les cheveux','Ils voyagent dans ton sang comme une petite armée.'],
+['Quelle force nous retient au sol ?','La gravité','L’électricité','Le vent','La chaleur','Sur la Lune, elle est 6 fois plus faible.'],
+['Quel instrument sert à voir les choses minuscules ?','Le microscope','Le télescope','Le périscope','Le stéthoscope','Le télescope, lui, sert à voir très loin.'],
+['Quelle est la matière naturelle la plus dure ici ?','Le diamant','L’or','Le bois','Le marbre','Seul un diamant peut facilement rayer un autre diamant.'],
+['Comment s’appelle la roche fondue quand elle est encore sous terre ?','Le magma','Le granit','La cendre','Le geyser','Quand elle sort du volcan, on l’appelle la lave.'],
+['Que mesure un sismographe ?','Les tremblements de terre','Le vent','La pluie','Le bruit','Il peut en sentir un qui a lieu à l’autre bout du monde.']],[
+['Combien d’os a un adulte ?','206','52','500','1 000','Un bébé en a environ 300 : certains se soudent en grandissant.'],
+['Quelle est la formule de l’eau ?','H₂O','CO₂','O₂','E=mc²','Deux atomes d’hydrogène et un atome d’oxygène.'],
+['Quel savant est célèbre pour une histoire de pomme ?','Isaac Newton','Albert Einstein','Galilée','Thomas Edison','En la voyant tomber, il aurait réfléchi à la gravité.'],
+['Quelle scientifique a reçu 2 prix Nobel ?','Marie Curie','Jane Goodall','Ada Lovelace','Cléopâtre','Un en physique et un en chimie.'],
+['Où se trouve le fémur ?','Dans la cuisse','Dans le bras','Dans la main','Dans le pied','C’est l’os le plus long du corps.'],
+['Où le Web a-t-il été inventé ?','Au CERN, près de Genève','À la NASA','À Tokyo','À Londres','Par Tim Berners-Lee, en 1989.'],
+['Que fait-on dans l’anneau de 27 km du CERN ?','On fait se cogner des particules','On fait rouler des trains','On élève des poissons','On garde de l’or','Il est sous terre, entre la Suisse et la France.'],
+['Comment les plantes fabriquent-elles leur nourriture ?','Par la photosynthèse','Par la digestion','Par l’évaporation','Par la chasse','Elles utilisent la lumière, l’eau et le gaz carbonique.'],
+['En quoi est la mine d’un crayon à papier ?','En graphite','En plomb','En charbon de bois','En encre sèche','On dit « mine de plomb », mais il n’y a pas de plomb dedans.'],
+['Quel gaz est le plus présent dans l’air ?','L’azote','L’oxygène','L’hélium','Le gaz carbonique','Environ 78 % d’azote et 21 % d’oxygène.']]],
+histoire:[[
+['Que portaient les chevaliers pour se protéger ?','Une armure','Une toge','Un pyjama','Un gilet jaune','Une armure complète pesait souvent plus de 20 kg.'],
+['Quel peuple a construit les pyramides de Gizeh ?','Les Égyptiens','Les Vikings','Les Gaulois','Les Romains','Elles servaient de tombeaux aux rois.'],
+['Comment s’appelait le roi de l’Égypte antique ?','Le pharaon','Le président','Le shérif','Le chevalier','Toutânkhamon est devenu pharaon vers 9 ans !'],
+['Quel peuple naviguait sur des drakkars ?','Les Vikings','Les Égyptiens','Les Gaulois','Les Incas','Leurs casques n’avaient pas de cornes : c’est une légende.'],
+['En quoi étaient les outils des premiers hommes ?','En pierre','En plastique','En acier','En aluminium','Ils taillaient souvent le silex, une pierre très coupante.'],
+['Où habitaient les seigneurs du Moyen Âge ?','Dans un château fort','Dans un igloo','Dans une pyramide','Dans un immeuble','Avec des douves et un pont-levis pour se défendre.'],
+['Dans la légende, sur quoi tire Guillaume Tell ?','Une pomme','Une poire','Un chapeau','Un ballon','Elle était posée sur la tête de son fils.'],
+['Que vaut X en chiffres romains ?','10','5','50','100','V vaut 5 et I vaut 1.'],
+['Qu’a heurté le Titanic en 1912 ?','Un iceberg','Une baleine','Une île','Un sous-marin','On disait pourtant que ce bateau ne pouvait pas couler.']],[
+['Quel roi était surnommé le Roi-Soleil ?','Louis XIV','Louis XVI','Napoléon','Charlemagne','Il a fait agrandir le château de Versailles.'],
+['Qui a peint la Joconde ?','Léonard de Vinci','Pablo Picasso','Vincent van Gogh','Claude Monet','On peut la voir au musée du Louvre, à Paris.'],
+['Où combattaient les gladiateurs à Rome ?','Au Colisée','À la tour de Pise','Au Vatican','Au Louvre','Il pouvait accueillir environ 50 000 spectateurs.'],
+['En quelle année Christophe Colomb est-il arrivé en Amérique ?','1492','1789','1291','1914','Il croyait être arrivé près de l’Inde.'],
+['Que fête-t-on en Suisse le 1er août ?','La fête nationale','Noël','Pâques','Le Nouvel An','On se souvient du pacte de 1291.'],
+['En quelle année la Révolution française a-t-elle commencé ?','1789','1492','1945','1815','La Bastille a été prise le 14 juillet.'],
+['Qui était Cléopâtre ?','Une reine d’Égypte','Une déesse grecque','Une reine viking','Une chanteuse','Elle a vécu à l’époque de Jules César.'],
+['Comment s’appelle l’écriture en dessins des Égyptiens ?','Les hiéroglyphes','Les emojis','Les chiffres romains','Le braille','On a compris comment les lire en 1822.'],
+['Qu’est-ce qui faisait avancer les premières locomotives ?','La vapeur','L’électricité','L’essence','Le vent','On brûlait du charbon pour faire bouillir de l’eau.'],
+['Que voit-on surtout peint dans la grotte de Lascaux ?','Des animaux','Des voitures','Des châteaux','Des bateaux','Ces peintures ont au moins 17 000 ans.'],
+['Que vaut XIV en chiffres romains ?','14','16','9','24','X vaut 10 et IV vaut 4.']],[
+['Quel chef gaulois a combattu Jules César ?','Vercingétorix','Astérix','Clovis','Charlemagne','Il a perdu à Alésia. Astérix, lui, existe seulement en BD.'],
+['En quelle année le mur de Berlin est-il tombé ?','1989','1945','1969','2001','Il coupait la ville en deux depuis 1961.'],
+['Qui est devenu empereur des Français en 1804 ?','Napoléon','Louis XIV','Jules César','Louis XVI','Il est né en Corse.'],
+['Qu’ont réussi les frères Wright en 1903 ?','Voler en avion à moteur','Aller sur la Lune','Inventer le téléphone','Gravir l’Everest','Leur premier vol a duré 12 secondes.'],
+['Quelle ville romaine a été recouverte par le Vésuve ?','Pompéi','Athènes','Venise','Paris','C’était en l’an 79. On peut encore visiter ses rues.'],
+['Quand les grands dinosaures ont-ils disparu ?','Il y a 66 millions d’années','Il y a 2 000 ans','Il y a 10 000 ans','Il y a 4 milliards d’années','Un énorme astéroïde est tombé au Mexique.'],
+['Qui a imprimé des livres en Europe vers 1450 ?','Gutenberg','Thomas Edison','Mozart','Newton','Avant, on copiait les livres à la main !'],
+['Que vaut L en chiffres romains ?','50','100','500','20','C vaut 100, D vaut 500 et M vaut 1 000.'],
+['Quel empereur a remis en avant l’école, selon la légende ?','Charlemagne','Néron','Napoléon','Jules César','Il a été couronné empereur en l’an 800.']]],
+heros:[[
+['Quel est le métier le plus connu de Mario ?','Plombier','Pompier','Boulanger','Policier','Il est apparu en 1981, dans le jeu Donkey Kong.'],
+['Quel Pokémon jaune lance des éclairs ?','Pikachu','Salamèche','Bulbizarre','Carapuce','Il garde l’électricité dans ses joues rouges.'],
+['Dans quel jeu casse-t-on des blocs en fuyant les Creepers ?','Minecraft','Mario Kart','Tetris','Pac-Man','C’est le jeu vidéo le plus vendu au monde.'],
+['Comment s’appelle l’école de Harry Potter ?','Poudlard','Beauxbâtons','Durmstrang','Narnia','Beauxbâtons et Durmstrang sont deux autres écoles de magie.'],
+['Dans « La Reine des neiges », qui fabrique de la glace ?','Elsa','Anna','Kristoff','Hans','C’est elle qui a donné vie à Olaf.'],
+['Quel animal est Simba ?','Un lion','Un tigre','Un phacochère','Un singe','Pumbaa est un phacochère et Timon un suricate.'],
+['Comment s’appelle le chien de Tintin ?','Milou','Idéfix','Rantanplan','Snoopy','Idéfix est le chien d’Obélix et Rantanplan est dans Lucky Luke.'],
+['Quel héros a été mordu par une araignée ?','Spider-Man','Batman','Superman','Hulk','Son vrai nom est Peter Parker.'],
+['Comment s’appelle le frère de Mario ?','Luigi','Wario','Toad','Yoshi','Il est habillé en vert.'],
+['Combien de nains vivent avec Blanche-Neige ?','7','3','5','10','Prof, Grincheux, Joyeux, Simplet, Dormeur, Atchoum et Timide.'],
+['Que perd Cendrillon en quittant le bal ?','Une chaussure','Une couronne','Une bague','Son téléphone','Elle doit rentrer avant minuit.'],
+['Quel personnage est un hérisson bleu très rapide ?','Sonic','Kirby','Pac-Man','Mario','Son meilleur ami est Tails, un renard à deux queues.']],[
+['Qui se cache derrière le masque de Batman ?','Bruce Wayne','Clark Kent','Peter Parker','Tony Stark','Clark Kent est Superman et Tony Stark est Iron Man.'],
+['Combien de cases a un échiquier ?','64','32','100','20','8 rangées de 8 cases.'],
+['Aux échecs, quelle pièce faut-il absolument protéger ?','Le roi','La dame','Le fou','La tour','Quand il est attaqué et ne peut plus s’échapper : échec et mat !'],
+['Dans « The Legend of Zelda », comment s’appelle le héros ?','Link','Zelda','Ganon','Mario','Piège : Zelda, c’est la princesse.'],
+['Dans « Star Wars », qui est le petit maître vert ?','Yoda','Chewbacca','R2-D2','Dark Vador','Il parle en mettant les mots à l’envers.'],
+['Combien de cartes a un jeu complet, sans les jokers ?','52','40','60','100','4 familles de 13 cartes.'],
+['Dans « One Piece », que veut devenir Luffy ?','Le roi des pirates','Un ninja','Un chevalier','Un footballeur','Son corps est élastique comme du caoutchouc.'],
+['Quel village résiste aux Romains grâce à une potion ?','Celui d’Astérix','Celui des Schtroumpfs','Celui de Tintin','Celui de Naruto','C’est le druide Panoramix qui prépare la potion magique.'],
+['Dans quel jeu empile-t-on des pièces qui tombent ?','Tetris','Pac-Man','Sonic','Pong','Il a été inventé en 1984 par Alexeï Pajitnov.'],
+['Que gagne-t-on au Monopoly en passant par la case départ ?','De l’argent','Une maison','Un tour gratuit','Une carte prison','Garde-le pour acheter des rues !'],
+['Au jeu de l’oie, avec quoi avance-t-on ?','Des dés','Des cartes','Des billes','Une toupie','C’est un très vieux jeu : on y jouait déjà il y a plus de 400 ans.']],[
+['Dans « Star Wars », qui est le père de Luke ?','Dark Vador','Yoda','Han Solo','Obi-Wan Kenobi','Avant, il s’appelait Anakin Skywalker.'],
+['Qui a écrit « Le Petit Prince » ?','Antoine de Saint-Exupéry','Jules Verne','Victor Hugo','J. K. Rowling','Il était aussi pilote d’avion.'],
+['Qui a écrit « Vingt mille lieues sous les mers » ?','Jules Verne','Victor Hugo','Hergé','Molière','Le capitaine Nemo y commande un sous-marin, le Nautilus.'],
+['Aux échecs, combien de pièces a chaque joueur au début ?','16','8','12','32','8 pions et 8 autres pièces.'],
+['Comment s’appelle l’ami de Sherlock Holmes ?','Le docteur Watson','Hercule Poirot','Arsène Lupin','Moriarty','Moriarty, lui, est son pire ennemi.'],
+['Dans « Naruto », que rêve de devenir Naruto ?','Hokage','Roi des pirates','Maître Pokémon','Super Saiyan','C’est le chef du village caché de Konoha.'],
+['En quoi évolue Pikachu ?','Raichu','Pichu','Évoli','Mewtwo','Il faut utiliser une Pierre Foudre.'],
+['Dans Minecraft, avec quoi fabrique-t-on un portail du Nether ?','De l’obsidienne','Du bois','De la laine','Du verre','Elle se forme quand l’eau touche une source de lave.'],
+['Qui dessinait les aventures de Tintin ?','Hergé','Uderzo','Walt Disney','Picasso','Uderzo, lui, dessinait Astérix.'],
+['Dans « Le Seigneur des anneaux », qui porte l’Anneau pour le détruire ?','Frodon','Gandalf','Legolas','Saroumane','Son fidèle ami Sam l’accompagne jusqu’au bout.']]]};
+
+/* Capitales : [pays, capitale, difficulté, villes pièges] */
+const CAPITALES=[['de la France','Paris',1],['de l’Italie','Rome',1],['de l’Espagne','Madrid',1],['du Royaume-Uni','Londres',1],['de l’Allemagne','Berlin',1],['du Portugal','Lisbonne',1],['de la Belgique','Bruxelles',1],['de la Grèce','Athènes',1],
+['de la Suisse','Berne',2,['Zurich','Genève','Lausanne']],['de l’Autriche','Vienne',2],['des Pays-Bas','Amsterdam',2],['de l’Égypte','Le Caire',2],['du Japon','Tokyo',2],['de la Chine','Pékin',2,['Shanghai','Hong Kong','Tokyo']],['de la Russie','Moscou',2],['des États-Unis','Washington',2,['New York','Los Angeles','Chicago']],
+['du Liban','Beyrouth',2],['de la Suède','Stockholm',2],['de la Norvège','Oslo',2],['du Danemark','Copenhague',2],['de l’Irlande','Dublin',2],['de la Pologne','Varsovie',2],['du Maroc','Rabat',2,['Casablanca','Marrakech','Agadir']],['de l’Algérie','Alger',2],['de la Tunisie','Tunis',2],['de l’Argentine','Buenos Aires',2],['du Mexique','Mexico',2],
+['du Canada','Ottawa',3,['Toronto','Montréal','Vancouver']],['de l’Australie','Canberra',3,['Sydney','Melbourne','Perth']],['du Brésil','Brasilia',3,['Rio de Janeiro','São Paulo','Salvador']],['de la Turquie','Ankara',3,['Istanbul','Izmir','Antalya']],['de la Finlande','Helsinki',3],['de la Hongrie','Budapest',3],['de la Croatie','Zagreb',3],['de l’Islande','Reykjavik',3],['de la Roumanie','Bucarest',3],['du Sénégal','Dakar',3],['du Kenya','Nairobi',3],['de l’Inde','New Delhi',3,['Bombay','Calcutta','Bangalore']],['de la Corée du Sud','Séoul',3],['du Pérou','Lima',3],['de la Thaïlande','Bangkok',3],['de Madagascar','Antananarivo',3],['de la Colombie','Bogota',3]];
+
+/* ---------- LES MISSIONS : temps par question, nombre de questions, difficultés ---------- */
+const LEVELS=[{name:'La Lune',info:'Facile',time:25,n:6,lv:[1]},{name:'Mars',info:'Moyen',time:22,n:6,lv:[1,2]},{name:'Jupiter',info:'Corsé',time:20,n:6,lv:[2]},{name:'Saturne',info:'Difficile',time:18,n:6,lv:[2,3]},{name:'Le trou noir',info:'Boss : Glouton',time:18,boss:7,lv:[3]}];
+
+const SUITS=['#fff6e6','#ff5a45','#ffd23f','#ff9fba','#63d8d0','#8c9bff'],VISORS=['#ffd23f','#a5e6ff','#ffb0c4','#c9f27a','#ffffff'];
+const HATS=[['none','Rien'],['ant','Antenne'],['crown','Couronne'],['cat','Oreilles'],['prop','Hélice']];
+const RANKS=[[0,'Cadet'],[1000,'Pilote'],[2500,'Capitaine'],[4000,'Commandant'],[5500,'Légende de l’espace']];
+
+/* ---------- SAUVEGARDE ---------- */
+const KEY='mission-cosmos-v1',$=s=>document.querySelector(s),app=$('#app');
+let S={hero:{name:'',suit:1,visor:1,hat:'ant'},best:{},mute:false,theme:'mix',seen:[]},screen='home',G=null,tick=null,uid=0;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,hero:{...S.hero,...o.hero}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hero=()=>S.hero.name.trim()||'Cosmo';
+const total=()=>Object.values(S.best).reduce((a,b)=>a+b.score,0);
+const rank=()=>RANKS.filter(r=>total()>=r[0]).pop()[1];
+const open=i=>i===0||!!S.best[i-1];
+const fmt=n=>n.toLocaleString('fr-CH').replace(/[’']/g,' ');
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- CHOIX DES QUESTIONS : jamais vues d'abord, puis les plus anciennes ---------- */
+if(!THEMES[S.theme])S.theme='mix';if(!Array.isArray(S.seen))S.seen=[];
+const nb=t=>String(t).replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const idOf=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const BANK=Object.entries(Q).flatMap(([t,ls])=>ls.flatMap((l,i)=>l.map(q=>({t,l:i+1,q,id:idOf(q[0])}))));
+for(const [de,cap,l,trap] of CAPITALES){const q=`Quelle est la capitale ${de} ?`,bad=trap||mix(CAPITALES.filter(c=>c[1]!==cap&&!c[3])).slice(0,3).map(c=>c[1]);
+BANK.push({t:'monde',l,id:idOf(q),q:[q,cap,...bad,trap?`Attention au piège ! Ce n’est pas ${trap[0]}, c’est bien ${cap}.`:`Retiens bien : la capitale ${de}, c’est ${cap}.`]})}
+const maths=l=>{let q,v,tip,a,b;const k=rint(1,3);
+if(l===1){if(k===1){a=rint(11,60);b=rint(5,39);q=`${a} + ${b}`;v=a+b}else if(k===2){a=rint(20,80);b=rint(3,19);q=`${a} − ${b}`;v=a-b}else{a=rint(2,5);b=rint(2,10);q=`${a} × ${b}`;v=a*b}}
+else if(l===2){if(k===1){a=rint(6,9);b=rint(3,12);q=`${a} × ${b}`;v=a*b;if(a===9)tip=`Astuce : ${b*10} − ${b} = ${v}.`}else if(k===2){a=rint(45,180);b=rint(25,95);q=`${a} + ${b}`;v=a+b}else{b=rint(3,9);v=rint(4,12);q=`${b*v} ÷ ${b}`;tip=`Parce que ${b} × ${v} = ${b*v}.`}}
+else if(k===1){a=rint(12,19);b=rint(3,9);q=`${a} × ${b}`;v=a*b;tip=`Astuce : ${10*b} + ${(a-10)*b} = ${v}.`}
+else if(k===2){a=rint(16,95)*2;q=`la moitié de ${a}`;v=a/2;tip=`Parce que ${v} + ${v} = ${a}.`}
+else{a=rint(3,9);b=rint(3,9);const c=rint(5,29);q=`${a} × ${b} + ${c}`;v=a*b+c;tip=`D’abord ${a} × ${b} = ${a*b}, puis + ${c}.`}
+const w=mix([...new Set([v+1,v-1,v+2,v-2,v+10,v-10,v+a%10+1])].filter(x=>x>0&&x!==v)).slice(0,3);
+const t=`Combien font ${q} ?`.replace('Combien font la','Combien vaut la');return{t:'calcul',l,q:[t,v,...w,tip||`${q} = ${v}.`],id:'m'+idOf(t)}};
+const choose=(t,lv,used)=>{if(t==='calcul'){let x;do x=maths(lv[rint(0,lv.length-1)]);while(used.has(x.id));return x}
+let best=null,min=1e9;for(const x of BANK){if(x.t!==t||used.has(x.id))continue;const p=S.seen.indexOf(x.id),d=Math.min(...lv.map(l=>Math.abs(l-x.l)));
+const s=p<0?d+Math.random()*.9:10+d+p/S.seen.length*4+Math.random()*.2;if(s<min){min=s;best=x}}return best};
+const fresh=()=>BANK.filter(x=>(S.theme==='mix'||x.t===S.theme)&&!S.seen.includes(x.id)).length;
+const left=()=>{if(S.theme==='calcul')return'Des calculs inventés à chaque partie';const n=fresh();return n?`Encore ${n} question${n>1?'s':''} que tu n’as jamais vue${n>1?'s':''}`:'Tu as tout vu ! Les plus anciennes reviennent d’abord.'};
+const mark=()=>{const x=G.qs[G.i];if(x.t==='calcul')return;S.seen=S.seen.filter(i=>i!==x.id);S.seen.push(x.id);save()};
+
+/* ---------- SONS ---------- */
+let ac;
+const tone=(f,at,d,type='triangle',v=.16,f2=f)=>{if(S.mute)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+const sfx={tap:()=>tone(520,0,.08),ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.18)),no:()=>{tone(220,0,.25,'sawtooth',.09,110);tone(160,.18,.35,'sawtooth',.09,70)},
+  tic:()=>tone(900,0,.05,'square',.04),ray:()=>{tone(1600,0,.3,'sawtooth',.08,200);tone(120,.22,.35,'square',.09,50)},roar:()=>{tone(90,0,.7,'sawtooth',.14,45);tone(130,.05,.6,'square',.06,60)},
+  win:()=>[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.26)),lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,i*.2,.3)),go:()=>tone(150,0,.6,'sawtooth',.08,900)};
+const confetti=n=>{const c=['#ff5a45','#ffd23f','#ffb9c8','#fff6e6','#63d8d0'];$('#fx').innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%5]};--x:${Math.random()*160-80}px;animation-duration:${1.8+Math.random()*2}s;animation-delay:${Math.random()*.7}s"></i>`).join('');setTimeout(()=>$('#fx').innerHTML='',4800)};
+
+/* ---------- DESSINS ---------- */
+const HATART={none:['',''],ant:['','<path d="M100 18V-8" stroke="#10164d" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="-14" r="12" fill="#ff5a45"/><circle cx="96" cy="-18" r="4" fill="#fff"/>'],
+  crown:['','<path d="M62 26 56 -14 80 4 100 -22 120 4 144 -14 138 26Q100 12 62 26Z" fill="#ffd23f"/><path d="M120 4 144 -14 138 26Q124 20 112 19Z" fill="#d99a12"/><circle cx="100" cy="4" r="6" fill="#ff5a45"/>'],
+  cat:['<path d="M46 46Q38 -2 52 -8 72 0 92 22Z" fill="#10164d"/><path d="M154 46Q162 -2 148 -8 128 0 108 22Z" fill="#10164d"/><path d="M56 30Q52 10 56 6 66 10 76 22Z" fill="#ff9fba"/><path d="M144 30Q148 10 144 6 134 10 124 22Z" fill="#ff9fba"/>',''],
+  prop:['','<path d="M58 34Q62 -2 100 -2T142 34Q100 14 58 34Z" fill="#ffd23f"/><path d="M100 -2Q138 -2 142 34 124 25 108 24 114 8 100 -2Z" fill="#ff5a45"/><path d="M100 -2V-14" stroke="#10164d" stroke-width="6"/><path d="M100 -14Q70 -30 58 -16 72 -4 100 -14 130 -30 142 -16 128 -4 100 -14Z" fill="#fff6e6"/>']};
+const astro=(sad)=>{const h=S.hero,c=SUITS[h.suit],v=VISORS[h.visor],[back,front]=HATART[h.hat],k='a'+uid++,sh='#10164d';
+return `<svg viewBox="0 -36 200 292" role="img" aria-label="Ton astronaute"><defs><clipPath id="${k}"><rect x="54" y="108" width="92" height="98" rx="36"/></clipPath><clipPath id="${k}h"><circle cx="100" cy="72" r="60"/></clipPath><clipPath id="${k}v"><rect x="54" y="40" width="92" height="66" rx="33"/></clipPath></defs>
+<rect x="36" y="112" width="128" height="84" rx="24" fill="#10164d"/><rect x="42" y="118" width="22" height="66" rx="10" fill="#4a5ae8"/>
+<g fill="none" stroke-linecap="round" stroke-width="30"><path d="M62 138Q36 156 42 184" stroke="${c}"/><path d="M138 138Q170 126 170 92" stroke="${c}"/><path d="M138 138Q170 126 170 92" stroke="${sh}" stroke-opacity=".2"/></g>
+<circle cx="42" cy="190" r="18" fill="#10164d"/><circle cx="170" cy="84" r="18" fill="#10164d"/>
+<rect x="62" y="186" width="34" height="52" rx="12" fill="${c}"/><rect x="104" y="186" width="34" height="52" rx="12" fill="${c}"/><rect x="104" y="186" width="34" height="52" rx="12" fill="${sh}" opacity=".2"/>
+<path d="M52 252V240Q52 224 70 224H98V252ZM102 252V224H130Q148 224 148 240V252Z" fill="#10164d"/>
+<g clip-path="url(#${k})"><rect x="54" y="108" width="92" height="98" fill="${c}"/><path d="M122 100Q134 160 104 210H160V100Z" fill="${sh}" opacity=".2"/></g>
+<rect x="76" y="146" width="48" height="32" rx="9" fill="#fff"/><circle cx="88" cy="162" r="6" fill="#ff5a45"/><circle cx="104" cy="162" r="6" fill="#ffd23f"/><path d="M114 154V170" stroke="#2438cc" stroke-width="5" stroke-linecap="round"/>
+${back}<g clip-path="url(#${k}h)"><circle cx="100" cy="72" r="60" fill="${c}"/><path d="M128 0Q176 80 98 134L180 140V0Z" fill="${sh}" opacity=".2"/></g>
+<rect x="48" y="34" width="104" height="78" rx="39" fill="#10164d"/><g clip-path="url(#${k}v)"><rect x="54" y="40" width="92" height="66" fill="${v}"/><path d="M60 40H88L66 106H40Z" fill="#fff" opacity=".45"/></g>
+<ellipse cx="84" cy="70" rx="7" ry="9" fill="#10164d"/><ellipse cx="118" cy="70" rx="7" ry="9" fill="#10164d"/><circle cx="87" cy="66" r="2.6" fill="#fff"/><circle cx="121" cy="66" r="2.6" fill="#fff"/>
+<path d="${sad?'M90 95Q101 84 112 95':'M88 85Q101 101 114 85'}" fill="none" stroke="#10164d" stroke-width="5" stroke-linecap="round"/>${front}</svg>`};
+const glouton=()=>`<svg viewBox="0 0 260 240" role="img" aria-label="Glouton, le boss"><ellipse cx="130" cy="206" rx="128" ry="32" fill="#ffd23f"/><ellipse cx="130" cy="204" rx="108" ry="24" fill="#ff5a45"/><ellipse cx="130" cy="203" rx="88" ry="18" fill="#10164d"/>
+<g fill="none" stroke-linecap="round" stroke-width="22"><path d="M62 176Q10 170 22 122 26 104 40 112" stroke="#e8336d"/><path d="M198 176Q250 170 238 122 234 104 220 112" stroke="#a81c52"/></g>
+<path d="M48 204Q40 24 130 24T212 204Q130 226 48 204Z" fill="#a81c52"/><path d="M48 204Q40 24 130 24 176 24 190 66 206 150 164 214 100 220 48 204Z" fill="#e8336d"/>
+<path d="M78 46Q58 26 62 4 86 10 98 34ZM162 34Q174 10 198 4 202 26 182 46Z" fill="#ffd23f"/>
+<circle cx="126" cy="92" r="42" fill="#fff6e6"/><path d="M126 50A42 42 0 0 1 126 134 60 60 0 0 0 126 50Z" fill="#ffb9c8"/><circle cx="114" cy="96" r="20" fill="#10164d"/><circle cx="108" cy="88" r="7" fill="#fff"/><path d="M78 72Q122 34 176 66L172 46Q124 22 82 52Z" fill="#7d0f3a"/>
+<path d="M70 150Q128 172 188 146 186 200 128 200T70 150Z" fill="#10164d"/><path d="M80 154 90 174 102 159ZM112 161 122 180 134 162ZM144 160 156 177 166 154Z" fill="#fff"/><path d="M96 191Q128 172 160 191 146 200 128 200T96 191Z" fill="#ff5a45"/>
+<g fill="#ff7da3"><circle cx="66" cy="126" r="7"/><circle cx="80" cy="112" r="4"/></g></svg>`;
+const PL=[['#fff0dc','#d3b0a6','<g fill="#e7cbbb"><circle cx="70" cy="66" r="17"/><circle cx="122" cy="98" r="23"/><circle cx="72" cy="128" r="11"/><circle cx="118" cy="50" r="8"/></g><g fill="#c99f95"><path d="M56 60A17 17 0 0 1 87 62 20 20 0 0 0 56 60ZM102 88A23 23 0 0 1 144 91 28 28 0 0 0 102 88Z"/></g>'],
+['#ff7050','#c43a26','<path d="M50 38Q100 58 150 38V0H50Z" fill="#fff6e6"/><path d="M20 112Q62 92 88 112T150 106 182 118V136Q130 124 100 134T20 130Z" fill="#dc4a30"/><circle cx="68" cy="82" r="11" fill="#dc4a30"/><circle cx="128" cy="80" r="16" fill="#dc4a30"/><circle cx="128" cy="78" r="6" fill="#9f2415"/>'],
+['#ffcf9c','#cf7a4a','<g fill="#f09a62"><path d="M10 50Q100 66 190 48V66Q100 84 10 68Z"/><path d="M10 104Q100 122 190 102V126Q100 144 10 126Z"/></g><path d="M10 82Q100 98 190 80V90Q100 108 10 92Z" fill="#fff0dc"/><ellipse cx="116" cy="118" rx="26" ry="14" fill="#fff0dc"/><ellipse cx="116" cy="118" rx="20" ry="10" fill="#e8432e"/>'],
+['#ffdc6b','#cf921d','<path d="M10 62Q100 80 190 60V74Q100 94 10 78Z" fill="#f3b93c"/><path d="M10 120Q100 138 190 118V130Q100 150 10 134Z" fill="#f3b93c"/>']];
+const planet=i=>{if(i===4)return glouton();const [a,b,d]=PL[i],k='p'+uid++,R=i===3?58:80,s=R/80,
+ ring=(f)=>`<g transform="rotate(-16 100 100)" fill="none"><path d="M4 100A96 26 0 0 ${f} 196 100" stroke="#ffb9c8" stroke-width="13"/><path d="M20 100A80 19 0 0 ${f} 180 100" stroke="#ff5a45" stroke-width="6"/></g>`;
+return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${k}"><circle cx="100" cy="100" r="80"/></clipPath><clipPath id="${k}l"><circle cx="86" cy="86" r="82"/></clipPath></defs>${i===3?ring(1):''}
+<g transform="translate(${100-100*s} ${100-100*s}) scale(${s})"><g clip-path="url(#${k})"><rect width="200" height="200" fill="${a}"/>${d}<path d="M0 0H200V200H0ZM168 86A82 82 0 1 0 4 86 82 82 0 1 0 168 86Z" fill="${b}" fill-rule="evenodd" opacity=".72"/></g></g>${i===3?ring(0):''}</svg>`};
+const STARP='M12 1.5 15.2 8.4 22.6 9.3 17.1 14.4 18.6 21.8 12 18.1 5.4 21.8 6.9 14.4 1.4 9.3 8.8 8.4Z';
+const stars=n=>`<span class="stars" role="img" aria-label="${n} étoile${n>1?'s':''} sur 3">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="${STARP}" fill="${i<=n?'#ffd23f':'#1a2799'}"/></svg>`).join('')}</span>`;
+const ico={back:'<path d="M15 5 8 12l7 7"/>',on:'<path d="M4 9v6h4l5 4V5L8 9ZM17 9q2 3 0 6"/>',off:'<path d="M4 9v6h4l5 4V5L8 9ZM17 9.5l4 5M21 9.5l-4 5"/>'};
+const round=(act,i,l)=>`<button class="round" data-do="${act}" aria-label="${l}"><svg viewBox="0 0 24 24">${ico[i]}</svg></button>`;
+const mute=()=>round('mute',S.mute?'off':'on',S.mute?'Remettre le son':'Couper le son');
+
+const sky=()=>{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,home=screen==='home';
+$('#bg').innerHTML=`<rect width="800" height="1000" fill="#2438cc"/><circle cx="400" cy="1000" r="820" fill="#2c44dc"/><circle cx="400" cy="1000" r="600" fill="#3753ea"/>
+${Array.from({length:70},()=>`<circle cx="${(rnd()*800).toFixed()}" cy="${(rnd()*940).toFixed()}" r="${(1+rnd()*2.6).toFixed(1)}" fill="#fff6e6" opacity="${(.45+rnd()*.55).toFixed(2)}"/>`).join('')}
+${home?`<g transform="translate(470 250) scale(.95)">${planet(1).replace('<svg ','<svg width="200" height="200" ')}</g><g transform="translate(150 330) scale(.8)">${planet(3).replace('<svg ','<svg width="200" height="200" ')}</g>
+<circle cx="400" cy="1420" r="690" fill="#d3b0a6"/><circle cx="380" cy="1440" r="690" fill="#fff0dc"/><g fill="#ecd3c2"><ellipse cx="250" cy="832" rx="62" ry="16"/><ellipse cx="600" cy="850" rx="80" ry="20"/><ellipse cx="420" cy="960" rx="120" ry="24"/></g><ellipse cx="400" cy="776" rx="92" ry="12" fill="#d3b0a6"/>`:''}`};
+
+/* ---------- ÉCRANS ---------- */
+const V={
+home:()=>`<section class="screen home"><div class="top"><p><b>${esc(hero())}</b>, ${rank()}<br>Score : ${fmt(total())} points</p>${mute()}</div><h1>Mission Cosmos</h1><div class="pose">${astro()}</div>
+<div class="foot"><button class="btn go" data-do="map">Décollage !</button><button class="btn" data-do="hangar">Changer mon astronaute</button></div></section>`,
+hangar:()=>{const h=S.hero,sw=(k,l)=>l.map((c,i)=>`<button class="sw" data-set="${k}" data-v="${i}" aria-pressed="${h[k]===i}" aria-label="Couleur ${i+1}" style="background:${c}"></button>`).join('');
+return `<section class="screen"><div class="bar">${round('home','back','Retour')}<h2>Mon astronaute</h2></div><div class="pose" id="pose">${astro()}</div>
+<div class="sheet"><div><label for="nom">Son nom</label><input id="nom" maxlength="14" autocomplete="off" placeholder="Cosmo" value="${esc(h.name)}"></div>
+<div><span class="lab">Combinaison</span><div class="row">${sw('suit',SUITS)}</div></div><div><span class="lab">Visière</span><div class="row">${sw('visor',VISORS)}</div></div>
+<div><span class="lab">Sur le casque</span><div class="row">${HATS.map(([k,n])=>`<button class="chip" data-set="hat" data-v="${k}" aria-pressed="${h.hat===k}">${n}</button>`).join('')}</div></div></div>
+<button class="btn go" style="flex:none;margin-bottom:8px" data-do="map">C’est parti !</button></section>`},
+map:()=>{const nx=LEVELS.findIndex((_,i)=>!S.best[i]);
+return `<section class="screen"><div class="bar">${round('home','back','Retour')}<div><h2>Choisis ta mission</h2></div>${mute()}</div><p>${fmt(total())} points. Grade : ${rank()}</p>
+<div class="sheet themes"><div><span class="lab">Sur quoi veux-tu jouer ?</span><div class="row">${Object.entries(THEMES).map(([k,t])=>`<button class="chip" data-theme="${k}" aria-pressed="${S.theme===k}">${t}</button>`).join('')}</div></div><p id="left" aria-live="polite">${left()}</p></div>
+<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 10C17 22 83 18 83 30S17 38 17 50 83 58 83 70 17 78 17 90" fill="none" stroke="#fff6e6" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".7"/></svg>
+${LEVELS.map((l,i)=>`<button class="stop ${i===nx?'next':''}" data-lvl="${i}" ${open(i)?'':'disabled'}><span class="pl">${planet(i)}</span><span><b>${l.name}</b>${open(i)?l.info:'Bloqué'}<br>${open(i)?stars(S.best[i]?.stars||0):''}</span></button>`).join('')}</div></section>`},
+game:()=>{const L=LEVELS[G.l],q=G.qs[G.i].q,done=G.pick!==null,ok=G.pick===0,n=G.i;
+return `<section class="screen game ${L.boss?'boss':''}"><div class="bar hud">${round('map','back','Quitter la mission')}<div><span class="big" id="pts">${fmt(G.score)}</span>${G.combo>1?` <b>Série de ${G.combo}</b>`:''}</div><div class="lives" role="img" aria-label="${G.lives} vies">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 21.5C-4 10 5 1 12 7 19 1 28 10 12 21.5Z" fill="${i<=G.lives?'#ff5a45':'#1a2799'}"/></svg>`).join('')}</div></div>
+<div class="time"><i></i></div>
+<div class="scene">${L.boss?`<div class="hp">Glouton<div>${Array.from({length:L.boss},(_,i)=>`<i class="${i<G.hp?'':'off'}"></i>`).join('')}</div></div><div class="ray"></div><div class="slime"></div>`:''}<div class="goal">${planet(G.l)}</div><div class="me" style="left:${L.boss?0:(n/L.n*46).toFixed()}%">${astro(done&&!ok)}</div></div>
+<div class="ask" aria-live="polite">${done?`<p class="big ${ok?'ok':'no'}">${ok?G.say:G.pick===-1?'Temps écoulé !':'Raté !'}</p><p>${nb(q[5])}</p>`:`<p class="what"><span>${L.boss?'Bats Glouton !':`Question ${n+1} sur ${L.n}`}</span><b>${THEMES[G.qs[G.i].t]}</b></p><p class="q">${nb(q[0])}</p>`}</div>
+<div class="ans">${G.ord.map(a=>`<button data-a="${a}" ${done?'disabled':''} class="${done?a===0?'good':a===G.pick?'bad':'dim':''}">${q[a+1]}${done&&a===0?'<svg viewBox="0 0 24 24" aria-label="bonne réponse"><path d="M4 13l5 5L20 6"/></svg>':done&&a===G.pick?'<svg viewBox="0 0 24 24" aria-label="mauvaise réponse"><path d="M5 5l14 14M19 5 5 19"/></svg>':''}</button>`).join('')}</div>
+<button class="btn go cont ${done?'':'hide'}" data-do="next">Continuer</button></section>`},
+end:()=>{const L=LEVELS[G.l],w=G.won,last=G.l===4;
+return `<section class="screen end"><div class="pose">${astro(!w)}</div>${w?stars(G.stars):''}<h2>${w?last?'Tu as sauvé les étoiles !':'Mission réussie !':last?'Glouton a gagné…':'Mission ratée…'}</h2>
+<p class="big pts">${fmt(G.score)} points</p>
+<div class="sheet"><p>${w?last?`Bravo ${esc(hero())} ! Glouton est retourné dans son trou noir et toutes les étoiles sont libres.`:G.stars===3?'Aucune erreur, c’est parfait !':'Rejoue sans faire d’erreur pour gagner 3 étoiles.':'Plus de vies ! Réessaie : les questions seront différentes.'}</p>${G.rec?`<p><b>Nouveau record sur cette mission !</b></p>`:''}${w?`<p>Ton grade : <b>${rank()}</b></p>`:''}</div>
+<div class="foot">${w&&!last?`<button class="btn go" data-lvl="${G.l+1}">${G.l===3?'Affronter le boss':'Planète suivante'}</button>`:`<button class="btn go" data-lvl="${G.l}">Rejouer</button>`}<button class="btn" data-do="map">Voir la carte</button></div></section>`}};
+const show=s=>{clearInterval(tick);screen=s;if(s!=='end')$('#fx').innerHTML='';sky();app.innerHTML=V[s]();if(s==='game')clock()};
+
+/* ---------- LE JEU ---------- */
+const deal=l=>{const L=LEVELS[l],need=L.boss?L.boss+2:L.n,used=new Set(),out=[],ts=S.theme==='mix'?mix(Object.keys(THEMES).slice(1)):[S.theme];
+for(let k=0;k<need;k++){const x=choose(ts[k%ts.length],L.lv,used);used.add(x.id);out.push(x)}return out};
+const begin=l=>{const L=LEVELS[l];G={l,i:0,qs:deal(l),ord:mix([0,1,2,3]),pick:null,lives:3,score:0,combo:0,err:0,hp:L.boss||0,t:L.time,say:''};mark();L.boss?sfx.roar():sfx.go();show('game')};
+const clock=()=>{const T=LEVELS[G.l].time,bar=$('.time'),i=$('.time i');const paint=()=>{i.style.transform=`scaleX(${Math.max(0,G.t/T)})`;bar.classList.toggle('low',G.t<=5)};paint();if(G.pick!==null)return;
+let last=performance.now();tick=setInterval(()=>{const now=performance.now(),a=Math.ceil(G.t);if(!document.hidden)G.t-=Math.min(.3,(now-last)/1000);last=now;paint();if(G.t<=0)answer(-1);else if(G.t<5&&Math.ceil(G.t)<a)sfx.tic()},100)};
+const YES=['Exact !','Bien joué !','Génial !','Dans le mille !','Trop fort !'];
+const answer=a=>{if(G.pick!==null)return;const L=LEVELS[G.l];G.pick=a;
+if(a===0){G.combo++;const p=(L.boss?200:100)+Math.round(G.t/L.time*50)+Math.min(5,G.combo-1)*20;G.score+=p;G.say=`${YES[G.i%5]} +${p} points`;if(L.boss)G.hp--;show('game');sfx.ok();if(L.boss){sfx.ray();$('.ray').classList.add('on');$('.goal').classList.add('shake')}}
+else{G.combo=0;G.err++;G.lives--;show('game');sfx.no();$('.me').firstElementChild.classList.add('shake');if(L.boss){sfx.roar();$('.slime').classList.add('on')}}
+$('.cont').focus({preventScroll:true});$('.cont').scrollIntoView({block:'nearest'})};
+const next=()=>{if(G.pick===null)return;const L=LEVELS[G.l];if(G.lives<=0)return finish(false);if(L.boss?G.hp<=0:G.i+1>=L.n)return finish(true);
+G.i++;G.pick=null;G.t=L.time;G.ord=mix([0,1,2,3]);mark();show('game')};
+const finish=w=>{G.won=w;G.stars=w?3-Math.min(2,G.err):0;const b=S.best[G.l];G.rec=w&&!!b&&G.score>b.score;
+if(w){S.best[G.l]={score:Math.max(G.score,b?.score||0),stars:Math.max(G.stars,b?.stars||0)};save()}
+show('end');if(w){sfx.win();confetti(G.l===4?140:70)}else sfx.lose()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+if(d.a!==undefined)return answer(+d.a);if(d.lvl!==undefined)return begin(+d.lvl);
+if(d.set){S.hero[d.set]=d.set==='hat'?d.v:+d.v;save();sfx.tap();$('#pose').innerHTML=astro();app.querySelectorAll(`[data-set=${d.set}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+if(d.theme){S.theme=d.theme;save();sfx.tap();app.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#left').textContent=left();return}
+if(d.do==='mute'){S.mute=!S.mute;save();b.outerHTML=mute();sfx.tap();return}
+if(d.do==='next'){sfx.tap();return next()}sfx.tap();show(d.do)});
+app.addEventListener('input',e=>{if(e.target.id==='nom'){S.hero.name=e.target.value;save()}});
+
+const start=d=>{if(d?.G&&(d.G.qs||[]).every(x=>x&&x.q)&&d.G.qs?.length)G=d.G;show(d?.screen&&(G||!/game|end/.test(d.screen))?d.screen:'home')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({screen,G}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
